@@ -1,10 +1,11 @@
 {
   "world": {
     "distDir": "./dist",
-    "title": "サンプルワールド",
-    "description": "React Three FiberとRapierで作られたサンプルワールドです",
+    "title": "AI Slop 南の小島 Gemini 4 Neon",
+    "description": "真っ白な雲が浮かぶ青空と、打ち寄せては返す波に濡れて黒くなる砂浜、揺れるヤシの木、砂浜を駆ける蟹、貝殻やガラス瓶のあるリアルな南国の小島ワールド。GitHub: https://github.com/usaturn/xrift-world-southern-islet04",
     "thumbnailPath": "thumbnail.png",
     "buildCommand": "npm run build",
+    "outputBufferType": "HalfFloatType",
     "ignore": [
       "**/.DS_Store",
       "**/Thumbs.db",
@@ -29,8 +30,8 @@
       "allowInfiniteJump": true
     },
     "camera": {
-      "near": 0.1,
-      "far": 1000
+      "near": 0.08,
+      "far": 2000
     }
   }
 }
