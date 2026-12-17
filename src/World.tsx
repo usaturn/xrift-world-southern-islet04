@@ -6,7 +6,7 @@ import { AnimatedCrabs } from './components/AnimatedCrabs'
 import { BeachFlora } from './components/BeachFlora'
 import { BeachTreasures } from './components/BeachTreasures'
 import { CoastalRocks } from './components/CoastalRocks'
-import { IslandTerrain } from './components/IslandTerrain'
+import { IslandTerrain, IslandTerrainCollider } from './components/IslandTerrain'
 import { LivingAtmosphere } from './components/LivingAtmosphere'
 import { OceanAmbience } from './components/OceanAmbience'
 import { OceanWaves } from './components/OceanWaves'
@@ -117,6 +117,10 @@ export const World: React.FC<WorldProps> = ({ position = [0, 0, 0], scale = 1 })
       {/* Soft turquoise lagoon rim bounce from the southern shallow reef */}
       <directionalLight position={[-18, 9, 28]} color="#7ce4e8" intensity={0.38} />
 
+      {/* ========== Synchronous Ground Collider & Wading Boundary (always ready on frame 0!) ========== */}
+      <IslandTerrainCollider />
+      <WadingBoundary />
+
       {/* ========== Island Terrain, Ocean Waves, Flora, Crabs & Beach Treasures ========== */}
       <Suspense fallback={null}>
         <IslandTerrain />
@@ -129,8 +133,6 @@ export const World: React.FC<WorldProps> = ({ position = [0, 0, 0], scale = 1 })
         <LivingAtmosphere />
         <OceanAmbience />
       </Suspense>
-
-      <WadingBoundary />
 
       {/* ========== Player Spawn Point ========== */}
       <SpawnPoint position={[spawnX, spawnY, spawnZ]} yaw={38} />

@@ -1,6 +1,6 @@
 import { useTexture } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { RigidBody } from '@react-three/rapier'
+import { RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { useServerClock, useXRift } from '@xrift/world-components'
 import { useEffect, useMemo, useRef } from 'react'
 import {
@@ -94,6 +94,28 @@ function createIslandGeometry(radialSegs: number, angularSegs: number, maxRadius
   return geo
 }
 
+/**
+ * Synchronous terrain trimesh collider — mounted OUTSIDE <Suspense> so the ground
+ * exists on frame 0 before textures/GLBs finish loading and PhysicsPlayer never falls through.
+ */
+export const IslandTerrainCollider: React.FC = () => {
+  const { vertices, indices } = useMemo(() => {
+    const geo = createIslandGeometry(56, 80, 34)
+    const posAttr = geo.getAttribute('position') as BufferAttribute
+    const idxAttr = geo.getIndex()
+    const verts = new Float32Array(posAttr.array)
+    const inds = idxAttr ? new Uint32Array(idxAttr.array) : new Uint32Array(0)
+    geo.dispose()
+    return { vertices: verts, indices: inds }
+  }, [])
+
+  return (
+    <RigidBody type="fixed" colliders={false} restitution={0} friction={0.85}>
+      <TrimeshCollider args={[vertices, indices]} />
+    </RigidBody>
+  )
+}
+
 export const IslandTerrain: React.FC = () => {
   const { baseUrl } = useXRift()
   const { now } = useServerClock()
@@ -115,7 +137,6 @@ export const IslandTerrain: React.FC = () => {
   }, [sandAlbedo, sandNormal, sandRoughness])
 
   const visualGeo = useMemo(() => createIslandGeometry(110, 144, 64), [])
-  const colliderGeo = useMemo(() => createIslandGeometry(42, 64, 32), [])
 
   const uniformsRef = useRef({
     uTime: { value: 0 },
@@ -301,26 +322,13 @@ export const IslandTerrain: React.FC = () => {
   useEffect(() => {
     return () => {
       visualGeo.dispose()
-      colliderGeo.dispose()
       material.dispose()
     }
-  }, [visualGeo, colliderGeo, material])
+  }, [visualGeo, material])
 
   useFrame(() => {
     uniformsRef.current.uTime.value = (now() * 0.001) % 36000
   })
 
-  return (
-    <group>
-      {/* Visual high-resolution dynamic wet-sand island & lagoon seabed */}
-      <mesh geometry={visualGeo} material={material} receiveShadow />
-
-      {/* Clean Rapier trimesh collider for smooth footsteps across dunes, beach & shallow lagoon */}
-      <RigidBody type="fixed" colliders="trimesh" restitution={0} friction={0.85}>
-        <mesh geometry={colliderGeo} visible={false}>
-          <meshBasicMaterial />
-        </mesh>
-      </RigidBody>
-    </group>
-  )
+  return <mesh geometry={visualGeo} material={material} receiveShadow />
 }
